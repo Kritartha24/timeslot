@@ -7,7 +7,6 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
 
 👉 **Try the live instance here:** **[https://timeslot-e223.onrender.com/](https://timeslot-e223.onrender.com/)** 
-*(Note: Render's free tier sleeps when idle, so the first load may take ~30 seconds).*
 
 ## ✨ What it does
 
