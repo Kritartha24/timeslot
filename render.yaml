@@ -1,0 +1,46 @@
+# Render blueprint — one stateless web service, native Python runtime.
+# No database, no disk, no cron, no background worker: the service keeps nothing
+# between requests, so there is nothing to provision.
+services:
+  - type: web
+    name: timeslot
+    runtime: python
+    plan: free
+    region: oregon
+    branch: main
+    autoDeploy: true
+    healthCheckPath: /healthz
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    # $PORT is provided by Render; nothing is hardcoded. One worker by design.
+    # --no-access-log keeps stdout JSON-only (the app logs every request itself).
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT --workers 1 --no-access-log --log-level warning
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: MAX_PARTICIPANTS
+        value: "12"
+      - key: MAX_URL_LENGTH
+        value: "2000"
+      - key: DEFAULT_DAYS
+        value: "7"
+      - key: MAX_DAYS
+        value: "14"
+      - key: DEFAULT_SLOT_MINUTES
+        value: "30"
+      - key: MAX_BODY_BYTES
+        value: "65536"
+      - key: RATE_LIMIT_BURST
+        value: "30"
+      - key: RATE_LIMIT_REFILL_PER_HOUR
+        value: "300"
+      - key: GLOBAL_DAILY_CAP
+        value: "100000"
+      - key: LOG_LEVEL
+        value: info
+      # Render overwrites X-Forwarded-For at its edge, so per-client rate limits
+      # key on the real visitor address. Set to "false" if you front the service
+      # with anything that forwards headers untouched.
+      - key: TRUST_PROXY_HEADER
+        value: "true"

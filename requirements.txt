@@ -1,0 +1,4 @@
+# Runtime dependencies — deliberately three lines, and two of them are FastAPI.
+# No ORM, no database driver, no HTTP client, no templating engine.
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

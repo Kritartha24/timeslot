@@ -1,0 +1,50 @@
+[project]
+name = "timeslot"
+version = "1.0.0"
+description = "Stateless, self-hostable timezone toolkit: meeting planner, deadline translator, world clock."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "TimeSlot contributors" }]
+dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+extend-exclude = [".venv", "__pycache__"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RET", "DTZ", "S", "RUF", "PIE"]
+# DTZ is the flake8-datetimez family: it bans datetime.utcnow(), utcfromtimestamp()
+# and other naive-datetime constructors. Together with timeslot.timeutil.require_aware
+# it is the enforcement mechanism for "no naive datetimes anywhere".
+ignore = [
+  "S101",  # asserts are how the domain model documents invariants
+  "S311",  # secrets.token_urlsafe is used for nonces; random is never used
+  "RUF001",  # typographic characters in user-facing strings are intentional
+  "RUF002",
+  "RUF003",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "S108", "ARG001", "E501"]
+"timeslot/render.py" = ["E501"]  # HTML/CSS literals read better unwrapped
+"timeslot/openapi.py" = ["E501"]  # the spec is a table of literal descriptions
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_reexport = true
+files = ["app.py", "timeslot"]
+
+[[tool.mypy.overrides]]
+module = ["tests.*"]
+disallow_untyped_defs = false
+check_untyped_defs = true
